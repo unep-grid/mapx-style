@@ -59,13 +59,14 @@ sprite-index.json — combined catalog for icon picker:
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+from svg_compat import normalize_svg_file, write_normalized_svg
 
 REPO_ROOT = Path(__file__).parent.parent
 ASSETS = REPO_ROOT / "packages/theme-core/assets/sprites"
@@ -106,13 +107,11 @@ def _read_svg_inline(icon_id: str) -> str | None:
     for source_dir in SVG_DIRS_SDF:
         path = source_dir / f"{icon_id}.svg"
         if path.exists():
-            text = path.read_text(encoding="utf-8")
-            # Strip XML declaration
-            text = re.sub(r"<\?xml[^?]*\?>", "", text)
+            text = normalize_svg_file(path)
             # Normalize Mapbox parameterized fill to CSS currentColor
-            text = text.replace('style="fill:param(fill)"', 'fill="currentColor"')
+            text = text.replace('fill="param(fill)"', 'fill="currentColor"')
             # Minify: collapse whitespace between tags
-            text = re.sub(r">\s+<", "><", text).strip()
+            text = text.replace(">\n<", "><").strip()
             return text
     return None
 
@@ -189,6 +188,25 @@ def _upload_version(version: int, console) -> None:
     from s3_client import make_client
     from set_acl import set_public_acl
 
+    with tempfile.TemporaryDirectory(prefix="mapx_svg_upload_") as tmp:
+        normalized_svgs = _prepare_normalized_svgs(Path(tmp), console)
+
+        _upload_version_files(
+            version,
+            normalized_svgs,
+            console,
+            make_client,
+            set_public_acl,
+        )
+
+
+def _upload_version_files(
+    version: int,
+    normalized_svgs: list[Path],
+    console,
+    make_client,
+    set_public_acl,
+) -> None:
     s3, bucket = make_client()
     for filename, content_type in _SPRITE_FILES:
         local = OUTPUT_DIR / filename
@@ -199,21 +217,32 @@ def _upload_version(version: int, console) -> None:
     console.print(f"[green]Uploaded sprites to style/v{version}/sprites/[/green]")
 
     svg_count = 0
+    for local in normalized_svgs:
+        s3_key = f"style/v{version}/svg/{local.name}"
+        console.print(f"  [cyan]{local.name}[/cyan] → [cyan]{s3_key}[/cyan]")
+        s3.upload_file(
+            str(local),
+            bucket,
+            s3_key,
+            ExtraArgs={"ContentType": _SVG_CONTENT_TYPE},
+        )
+        set_public_acl(s3_key)
+        svg_count += 1
+    console.print(f"[green]Uploaded {svg_count} SVGs to style/v{version}/svg/[/green]")
+
+
+def _prepare_normalized_svgs(tmp_path: Path, console) -> list[Path]:
+    """Normalize all SVGs that will be uploaded. Returns temp file paths."""
+    normalized = []
     for source_dir in SVG_DIRS_SDF + SVG_DIRS_PATTERNS:
         if not source_dir.exists():
             continue
-        for local in sorted(source_dir.glob("*.svg")):
-            s3_key = f"style/v{version}/svg/{local.name}"
-            console.print(f"  [cyan]{local.name}[/cyan] → [cyan]{s3_key}[/cyan]")
-            s3.upload_file(
-                str(local),
-                bucket,
-                s3_key,
-                ExtraArgs={"ContentType": _SVG_CONTENT_TYPE},
-            )
-            set_public_acl(s3_key)
-            svg_count += 1
-    console.print(f"[green]Uploaded {svg_count} SVGs to style/v{version}/svg/[/green]")
+        for source in sorted(source_dir.glob("*.svg")):
+            dest = tmp_path / source.name
+            write_normalized_svg(source, dest)
+            normalized.append(dest)
+    console.print(f"Validated and normalized [cyan]{len(normalized)}[/cyan] SVGs for upload")
+    return normalized
 
 
 def _spreet(cmd: list[str], console) -> None:
