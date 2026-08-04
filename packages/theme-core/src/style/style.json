@@ -1236,6 +1236,25 @@
       "paint": { "line-color": "rgba(255,255,255,0.95)", "line-opacity": 0.4 }
     },
     {
+      "id": "building_extrusion",
+      "type": "fill-extrusion",
+      "source": "protomaps_basemap",
+      "source-layer": "buildings",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        ["==", ["geometry-type"], "Polygon"],
+        ["has", "height"]
+      ],
+      "layout": { "visibility": "none" },
+      "paint": {
+        "fill-extrusion-color": "rgba(209,209,209,0.95)",
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+        "fill-extrusion-opacity": 0.8
+      }
+    },
+    {
       "id": "road-label",
       "type": "symbol",
       "source": "protomaps_basemap",

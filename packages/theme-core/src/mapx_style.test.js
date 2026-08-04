@@ -53,6 +53,36 @@ describe("MapxStyle (no map)", () => {
       expect(Array.isArray(style.layers)).toBe(true);
       expect(typeof style.sources).toBe("object");
     });
+    it("defines data-driven building extrusion before labels", () => {
+      const { layers } = mx.getStyle();
+      const extrusion = layers.find(
+        (layer) => layer.id === MapxStyle.BUILDING_EXTRUSION_LAYER,
+      );
+
+      expect(extrusion).toMatchObject({
+        type: "fill-extrusion",
+        source: "protomaps_basemap",
+        "source-layer": "buildings",
+        minzoom: 14,
+        filter: [
+          "all",
+          ["==", ["geometry-type"], "Polygon"],
+          ["has", "height"],
+        ],
+        layout: { visibility: "none" },
+        paint: {
+          "fill-extrusion-height": ["get", "height"],
+          "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+        },
+      });
+      const extrusionIndex = layers.indexOf(extrusion);
+      expect(extrusionIndex).toBeGreaterThan(
+        layers.findIndex((layer) => layer.id === "building_border"),
+      );
+      expect(extrusionIndex).toBeLessThan(
+        layers.findIndex((layer) => layer.id === "road-label"),
+      );
+    });
     it("sprite is an array with default and patterns entries", () => {
       const { sprite } = mx.getStyle();
       expect(Array.isArray(sprite)).toBe(true);
@@ -663,7 +693,12 @@ describe("MapxStyle terrain state", () => {
     mx._maskEnabled = false;
     const map = createMap({
       pitch: 0,
-      layers: ["contour-lines", "contour-labels", "hillshade"],
+      layers: [
+        "contour-lines",
+        "contour-labels",
+        "hillshade",
+        MapxStyle.BUILDING_EXTRUSION_LAYER,
+      ],
     });
 
     await mx.attachMap(map);
@@ -688,6 +723,20 @@ describe("MapxStyle terrain state", () => {
       "visibility",
       "visible",
     );
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      MapxStyle.BUILDING_EXTRUSION_LAYER,
+      "visibility",
+      "visible",
+    );
+
+    map.setLayoutProperty.mockClear();
+    mx.setTheme(themes[0]);
+
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      MapxStyle.BUILDING_EXTRUSION_LAYER,
+      "visibility",
+      "visible",
+    );
 
     map.setLayoutProperty.mockClear();
     mx.disableTopography();
@@ -706,13 +755,24 @@ describe("MapxStyle terrain state", () => {
       "visibility",
       "none",
     );
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      MapxStyle.BUILDING_EXTRUSION_LAYER,
+      "visibility",
+      "none",
+    );
   });
 
   it("keeps contours hidden when a theme is applied outside topography mode", async () => {
     const theme = themes[0];
     const mx = new MapxStyle({ theme });
     mx._maskEnabled = false;
-    const map = createMap({ layers: ["contour-lines", "contour-labels"] });
+    const map = createMap({
+      layers: [
+        "contour-lines",
+        "contour-labels",
+        MapxStyle.BUILDING_EXTRUSION_LAYER,
+      ],
+    });
 
     await mx.attachMap(map);
     map.setLayoutProperty.mockClear();
@@ -726,6 +786,11 @@ describe("MapxStyle terrain state", () => {
     );
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
       "contour-labels",
+      "visibility",
+      "none",
+    );
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      MapxStyle.BUILDING_EXTRUSION_LAYER,
       "visibility",
       "none",
     );

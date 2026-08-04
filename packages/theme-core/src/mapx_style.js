@@ -67,6 +67,7 @@ export class MapxStyle {
   static TERRAIN_CFG = { source: "terrain", exaggeration: 1 };
   static HILLSHADE_LAYER = "hillshade";
   static CONTOUR_LAYERS = ["contour-lines", "contour-labels"];
+  static BUILDING_EXTRUSION_LAYER = "building_extrusion";
   static SATELLITE_LAYER = "satellite";
   static PLACES_MASK_LAYERS = [
     "places_locality_capital",
@@ -316,13 +317,14 @@ export class MapxStyle {
   // ── Topography ──────────────────────────────────────────────────────────────
 
   /**
-   * Enable opt-in topography mode: 3D terrain + dynamic contours.
+   * Enable opt-in topography mode: 3D terrain, building extrusions, and dynamic contours.
    * Does not change the current camera pitch.
    */
   enableTopography(cfg) {
     this._topographyEnabled = true;
     this.enableContours();
     this.enableTerrain(cfg);
+    this._setLayersVisibility(MapxStyle.BUILDING_EXTRUSION_LAYER, "visible");
   }
 
   /**
@@ -332,6 +334,7 @@ export class MapxStyle {
     this._topographyEnabled = false;
     this.disableContours();
     this.disableTerrain();
+    this._setLayersVisibility(MapxStyle.BUILDING_EXTRUSION_LAYER, "none");
   }
 
   /** Toggle topography mode on/off. */
@@ -919,6 +922,13 @@ export class MapxStyle {
           this._contoursEnabled ? "visible" : "none",
         );
       }
+    }
+    if (map.getLayer(MapxStyle.BUILDING_EXTRUSION_LAYER)) {
+      map.setLayoutProperty(
+        MapxStyle.BUILDING_EXTRUSION_LAYER,
+        "visibility",
+        this._topographyEnabled ? "visible" : "none",
+      );
     }
   }
 
