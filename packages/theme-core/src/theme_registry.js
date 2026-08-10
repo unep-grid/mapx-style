@@ -44,6 +44,14 @@ export function isBuiltInThemeId(id) {
   return canonicalThemesById.has(id);
 }
 
+export function getThemeSignature({
+  dark = false,
+  tree = false,
+  water = false,
+} = {}) {
+  return `${Number(Boolean(dark))}${Number(Boolean(tree))}${Number(Boolean(water))}`;
+}
+
 export function cloneTheme(theme) {
   if (theme == null) return null;
   return JSON.parse(JSON.stringify(theme));

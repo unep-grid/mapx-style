@@ -3,6 +3,7 @@ import {
   DEFAULT_THEME_ID,
   getBuiltInTheme,
   getForIntegration,
+  getThemeSignature,
   listBuiltInThemes,
   themes,
   validateThemeColors,
@@ -57,5 +58,11 @@ describe("theme_registry", () => {
     expect(validateThemeColors(themes[0])).toBe(true);
     expect(validateThemeColors(themes[0].colors)).toBe(true);
     expect(validateThemeColors({ bad: { color: "not-a-color" } })).toBe(false);
+  });
+
+  it("exposes every built-in dark/tree/water signature", () => {
+    expect(new Set(themes.map(getThemeSignature))).toEqual(
+      new Set(["000", "001", "010", "011", "100", "101", "110", "111"]),
+    );
   });
 });

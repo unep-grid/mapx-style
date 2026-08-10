@@ -6,6 +6,7 @@ export {
   getBuiltInTheme,
   getDefaultTheme,
   getForIntegration,
+  getThemeSignature,
   isBuiltInThemeId,
   listBuiltInThemes,
   normalizeTheme,
