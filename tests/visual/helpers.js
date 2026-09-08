@@ -42,7 +42,10 @@ export async function setupPage(page) {
  * @returns {Promise<import("@playwright/test").Page>}
  */
 export async function createSharedPage(browser) {
-  const ctx = await browser.newContext({ baseURL: BASE_URL, viewport: VIEWPORT });
+  const ctx = await browser.newContext({
+    baseURL: BASE_URL,
+    viewport: VIEWPORT,
+  });
   const page = await ctx.newPage();
   await setupPage(page);
   return page;

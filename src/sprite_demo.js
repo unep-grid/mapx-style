@@ -37,11 +37,11 @@ const ICON_LAYER_IDS = ["demo-icons-symbol"];
 /** Returns a closed GeoJSON ring for a cell at (lon, lat). */
 export function makePolygon(lon, lat) {
   return [
-    [lon,        lat],
+    [lon, lat],
     [lon + CELL, lat],
     [lon + CELL, lat + CELL],
-    [lon,        lat + CELL],
-    [lon,        lat],
+    [lon, lat + CELL],
+    [lon, lat],
   ];
 }
 
@@ -87,8 +87,14 @@ export async function buildSpriteDemo(map, mxStyle) {
     .filter((ic) => ic.group === "maki")
     .map((ic) => ({ ...ic, geometry: "Point" }));
 
-  map.addSource("demo-patterns", { type: "geojson", data: makeGrid(patterns, PATTERN_ORIGIN, PATTERN_COLS) });
-  map.addSource("demo-icons",    { type: "geojson", data: makeGrid(symbols,  ICON_ORIGIN,    ICON_COLS)    });
+  map.addSource("demo-patterns", {
+    type: "geojson",
+    data: makeGrid(patterns, PATTERN_ORIGIN, PATTERN_COLS),
+  });
+  map.addSource("demo-icons", {
+    type: "geojson",
+    data: makeGrid(symbols, ICON_ORIGIN, ICON_COLS),
+  });
 
   map.addLayer({
     id: "demo-patterns-fill",
@@ -118,25 +124,29 @@ export async function buildSpriteDemo(map, mxStyle) {
 }
 
 export function showPatterns(map) {
-  for (const id of PATTERN_LAYER_IDS)
+  for (const id of PATTERN_LAYER_IDS) {
     map.setLayoutProperty(id, "visibility", "visible");
+  }
   // maxZoom: 6 keeps ≈1–2 tile repetitions per cell (fill-pattern pixel size
   // is screen-stable; polygons grow with zoom so tile/cell ratio varies).
   map.fitBounds(PATTERNS_BOUNDS, { padding: 40, duration: 800, maxZoom: 6 });
 }
 
 export function hidePatterns(map) {
-  for (const id of PATTERN_LAYER_IDS)
+  for (const id of PATTERN_LAYER_IDS) {
     map.setLayoutProperty(id, "visibility", "none");
+  }
 }
 
 export function showIcons(map) {
-  for (const id of ICON_LAYER_IDS)
+  for (const id of ICON_LAYER_IDS) {
     map.setLayoutProperty(id, "visibility", "visible");
+  }
   map.fitBounds(ICONS_BOUNDS, { padding: 40, duration: 800, maxZoom: 6 });
 }
 
 export function hideIcons(map) {
-  for (const id of ICON_LAYER_IDS)
+  for (const id of ICON_LAYER_IDS) {
     map.setLayoutProperty(id, "visibility", "none");
+  }
 }

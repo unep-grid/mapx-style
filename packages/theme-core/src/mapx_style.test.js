@@ -7,7 +7,9 @@ import { themes } from "./themes/index.js";
 
 describe("MapxStyle (no map)", () => {
   let mx;
-  beforeEach(() => { mx = new MapxStyle(); });
+  beforeEach(() => {
+    mx = new MapxStyle();
+  });
 
   describe("getThemes", () => {
     it("returns all 8 themes", () => {
@@ -220,7 +222,9 @@ describe("MapxStyle language application", () => {
       isStyleLoaded: vi.fn(() => false),
       on: vi.fn(),
       once: vi.fn((event, handler) => {
-        if (event === "load") loadHandler = handler;
+        if (event === "load") {
+          loadHandler = handler;
+        }
       }),
       getLayer: vi.fn((id) => id === "road-label"),
       setLayoutProperty: vi.fn(),
@@ -255,7 +259,9 @@ describe("MapxStyle language application", () => {
     const map = {
       isStyleLoaded: vi.fn(() => true),
       on: vi.fn((event, handler) => {
-        if (event === "error") errorHandler = handler;
+        if (event === "error") {
+          errorHandler = handler;
+        }
       }),
       once: vi.fn(),
       getLayer: vi.fn(() => null),
@@ -264,7 +270,8 @@ describe("MapxStyle language application", () => {
     };
     const event = {
       error: {
-        message: "Bad response: 404 for https://tiles.mapterhorn.com/6/30/16.webp",
+        message:
+          "Bad response: 404 for https://tiles.mapterhorn.com/6/30/16.webp",
       },
       preventDefault: vi.fn(),
     };
@@ -284,7 +291,9 @@ describe("MapxStyle language application", () => {
     const map = {
       isStyleLoaded: vi.fn(() => true),
       on: vi.fn((event, handler) => {
-        if (event === "error") errorHandler = handler;
+        if (event === "error") {
+          errorHandler = handler;
+        }
       }),
       once: vi.fn(),
       getLayer: vi.fn(() => null),
@@ -341,7 +350,10 @@ describe("MapxStyle language application", () => {
 describe("MapxStyle sprite index (mocked fetch)", () => {
   const FAKE_INDEX = {
     version: 1,
-    sprites: { default: "https://example.com/sprite", patterns: "https://example.com/sprite_patterns" },
+    sprites: {
+      default: "https://example.com/sprite",
+      patterns: "https://example.com/sprite_patterns",
+    },
     count: 2,
     icons: [
       {
@@ -355,7 +367,16 @@ describe("MapxStyle sprite index (mocked fetch)", () => {
         sdf: true,
         svg: '<svg width="11px" height="11px" viewBox="0 0 11 11"><path fill="currentColor"></path></svg>',
       },
-      { id: "t_b_lines_01",    group: "pattern",  sprite: "patterns", x: 0,  y: 0,  w: 32, h: 32, sdf: false },
+      {
+        id: "t_b_lines_01",
+        group: "pattern",
+        sprite: "patterns",
+        x: 0,
+        y: 0,
+        w: 32,
+        h: 32,
+        sdf: false,
+      },
     ],
   };
 
@@ -366,7 +387,9 @@ describe("MapxStyle sprite index (mocked fetch)", () => {
       json: () => Promise.resolve(FAKE_INDEX),
     });
   });
-  afterEach(() => { vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it("getSpriteIndex fetches and returns the index", async () => {
     const index = await mx.getSpriteIndex();
@@ -406,10 +429,16 @@ describe("MapxStyle sprite index (mocked fetch)", () => {
 
   describe("getIconDimensions", () => {
     it("returns {w, h} for a known icon", async () => {
-      expect(await mx.getIconDimensions("maki-airport-11")).toEqual({ w: 17, h: 17 });
+      expect(await mx.getIconDimensions("maki-airport-11")).toEqual({
+        w: 17,
+        h: 17,
+      });
     });
     it("returns {w, h} for a known pattern", async () => {
-      expect(await mx.getIconDimensions("t_b_lines_01")).toEqual({ w: 32, h: 32 });
+      expect(await mx.getIconDimensions("t_b_lines_01")).toEqual({
+        w: 32,
+        h: 32,
+      });
     });
     it("returns null for an unknown id", async () => {
       expect(await mx.getIconDimensions("does-not-exist")).toBeNull();
@@ -494,9 +523,14 @@ describe("MapxStyle getImageDataUrl (mock map, null-guard paths)", () => {
     expect(mx.getImageDataUrl("does-not-exist")).toBeNull();
   });
   it("tries patterns: prefix when bare id is not found", () => {
-    const fakeImg = { data: { width: 32, height: 32, data: new Uint8Array(32 * 32 * 4) }, sdf: false };
+    const fakeImg = {
+      data: { width: 32, height: 32, data: new Uint8Array(32 * 32 * 4) },
+      sdf: false,
+    };
     mx._map = {
-      getImage: vi.fn((id) => (id === "patterns:t_b_lines_01" ? fakeImg : null)),
+      getImage: vi.fn((id) =>
+        id === "patterns:t_b_lines_01" ? fakeImg : null,
+      ),
     };
     // getImageDataUrl calls document.createElement — skip rendering assertion in Node,
     // just confirm it does NOT return null (image was found via prefix fallback).
@@ -554,7 +588,9 @@ describe("MapxStyle boundary type", () => {
   function lastVisibility(map, id) {
     return [...map.setLayoutProperty.mock.calls]
       .reverse()
-      .find(([layerId, property]) => layerId === id && property === "visibility")?.[2];
+      .find(
+        ([layerId, property]) => layerId === id && property === "visibility",
+      )?.[2];
   }
 
   it("shows only the selected boundary dataset", async () => {

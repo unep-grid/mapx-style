@@ -49,16 +49,22 @@ export function getThemeSignature({
   tree = false,
   water = false,
 } = {}) {
-  return `${Number(Boolean(dark))}${Number(Boolean(tree))}${Number(Boolean(water))}`;
+  return `${Number(Boolean(dark))}${Number(Boolean(tree))}${Number(
+    Boolean(water),
+  )}`;
 }
 
 export function cloneTheme(theme) {
-  if (theme == null) return null;
+  if (theme == null) {
+    return null;
+  }
   return JSON.parse(JSON.stringify(theme));
 }
 
 export function normalizeTheme(themeOrId) {
-  if (themeOrId == null) return null;
+  if (themeOrId == null) {
+    return null;
+  }
 
   if (typeof themeOrId === "string") {
     return getBuiltInTheme(themeOrId);
@@ -101,7 +107,9 @@ export function validateThemeColors(themeOrColors) {
 export function getForIntegration(themeData = DEFAULT_THEME_ID) {
   const theme = normalizeTheme(themeData);
 
-  if (!theme) return theme;
+  if (!theme) {
+    return theme;
+  }
 
   if (theme?.colors?.mx_map_mask) {
     theme.colors.mx_map_mask.visibility = "none";

@@ -22,29 +22,51 @@
  */
 export class MapCompare {
   constructor(mapA, mapB, { wrap, divider } = {}) {
-    this._mapA    = mapA;
-    this._mapB    = mapB;
-    this._wrap    = wrap;
+    this._mapA = mapA;
+    this._mapB = mapB;
+    this._wrap = wrap;
     this._divider = divider;
     this._dragging = false;
-    this._syncing  = false;
+    this._syncing = false;
 
     // ── Bound handlers (stored for removeEventListener)
-    this._onResize     = () => this._setDivider(wrap.clientWidth / 2);
-    this._onMouseMove  = (e) => { if (this._dragging) this._setDivider(e.clientX - wrap.getBoundingClientRect().left); };
-    this._onTouchMove  = (e) => { if (this._dragging) this._setDivider(e.touches[0].clientX - wrap.getBoundingClientRect().left); };
-    this._onMouseUp    = () => { this._dragging = false; };
-    this._onTouchEnd   = () => { this._dragging = false; };
-    this._onMouseDown  = (e) => { this._dragging = true; e.preventDefault(); };
-    this._onTouchStart = (e) => { this._dragging = true; e.preventDefault(); };
+    this._onResize = () => this._setDivider(wrap.clientWidth / 2);
+    this._onMouseMove = (e) => {
+      if (this._dragging) {
+        this._setDivider(e.clientX - wrap.getBoundingClientRect().left);
+      }
+    };
+    this._onTouchMove = (e) => {
+      if (this._dragging) {
+        this._setDivider(
+          e.touches[0].clientX - wrap.getBoundingClientRect().left,
+        );
+      }
+    };
+    this._onMouseUp = () => {
+      this._dragging = false;
+    };
+    this._onTouchEnd = () => {
+      this._dragging = false;
+    };
+    this._onMouseDown = (e) => {
+      this._dragging = true;
+      e.preventDefault();
+    };
+    this._onTouchStart = (e) => {
+      this._dragging = true;
+      e.preventDefault();
+    };
 
-    divider.addEventListener("mousedown",  this._onMouseDown);
-    divider.addEventListener("touchstart", this._onTouchStart, { passive: false });
-    window.addEventListener("mousemove",  this._onMouseMove);
-    window.addEventListener("touchmove",  this._onTouchMove);
-    window.addEventListener("mouseup",    this._onMouseUp);
-    window.addEventListener("touchend",   this._onTouchEnd);
-    window.addEventListener("resize",     this._onResize);
+    divider.addEventListener("mousedown", this._onMouseDown);
+    divider.addEventListener("touchstart", this._onTouchStart, {
+      passive: false,
+    });
+    window.addEventListener("mousemove", this._onMouseMove);
+    window.addEventListener("touchmove", this._onTouchMove);
+    window.addEventListener("mouseup", this._onMouseUp);
+    window.addEventListener("touchend", this._onTouchEnd);
+    window.addEventListener("resize", this._onResize);
 
     // ── Map sync (mutual, with lock to prevent feedback loop)
     this._syncAtoB = this._makeSyncHandler(mapA, mapB);
@@ -57,13 +79,13 @@ export class MapCompare {
   }
 
   destroy() {
-    this._divider.removeEventListener("mousedown",  this._onMouseDown);
+    this._divider.removeEventListener("mousedown", this._onMouseDown);
     this._divider.removeEventListener("touchstart", this._onTouchStart);
-    window.removeEventListener("mousemove",  this._onMouseMove);
-    window.removeEventListener("touchmove",  this._onTouchMove);
-    window.removeEventListener("mouseup",    this._onMouseUp);
-    window.removeEventListener("touchend",   this._onTouchEnd);
-    window.removeEventListener("resize",     this._onResize);
+    window.removeEventListener("mousemove", this._onMouseMove);
+    window.removeEventListener("touchmove", this._onTouchMove);
+    window.removeEventListener("mouseup", this._onMouseUp);
+    window.removeEventListener("touchend", this._onTouchEnd);
+    window.removeEventListener("resize", this._onResize);
     this._mapA.off("move", this._syncAtoB);
     this._mapB.off("move", this._syncBtoA);
   }
@@ -77,13 +99,15 @@ export class MapCompare {
 
   _makeSyncHandler(source, target) {
     return () => {
-      if (this._syncing) return;
+      if (this._syncing) {
+        return;
+      }
       this._syncing = true;
       target.jumpTo({
-        center:  source.getCenter(),
-        zoom:    source.getZoom(),
+        center: source.getCenter(),
+        zoom: source.getZoom(),
         bearing: source.getBearing(),
-        pitch:   source.getPitch(),
+        pitch: source.getPitch(),
       });
       this._syncing = false;
     };

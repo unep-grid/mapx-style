@@ -21,10 +21,13 @@ import { S3_BASE } from "./config.js";
 const DEM_URL = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp";
 const CSS_EL_ID = "mapx-theme-css";
 const SVG_SIZE_RE = /\s(?:width|height)=["']?([0-9.]+)(?:px)?["']?/gi;
-const MAPTERHORN_TILE_RE = /https:\/\/tiles\.mapterhorn\.com\/\d+\/\d+\/\d+\.webp/;
+const MAPTERHORN_TILE_RE =
+  /https:\/\/tiles\.mapterhorn\.com\/\d+\/\d+\/\d+\.webp/;
 
 function getSvgSize(svg) {
-  if (!svg) return null;
+  if (!svg) {
+    return null;
+  }
   const size = {};
   for (const match of svg.matchAll(SVG_SIZE_RE)) {
     const attr = match[0].includes("width") ? "w" : "h";
@@ -234,7 +237,9 @@ export class MapxStyle {
    * @returns {Promise<void>}
    */
   whenReady(timeoutMs = 20000) {
-    if (!this._dirty) return Promise.resolve();
+    if (!this._dirty) {
+      return Promise.resolve();
+    }
     return Promise.race([
       this._readyPromise,
       new Promise((_, reject) =>
@@ -281,8 +286,12 @@ export class MapxStyle {
    * @param {object} [cfg] - Optional override for the terrain config object.
    */
   enableTerrain(cfg) {
-    if (!this._map) return;
-    if (cfg) this._terrainCfg = cfg;
+    if (!this._map) {
+      return;
+    }
+    if (cfg) {
+      this._terrainCfg = cfg;
+    }
     this._terrainEnabled = true;
     this._markDirty();
     this._map.setTerrain(this._terrainCfg);
@@ -292,7 +301,9 @@ export class MapxStyle {
    * Disable 3D terrain on the attached map without changing camera pitch.
    */
   disableTerrain() {
-    if (!this._map) return;
+    if (!this._map) {
+      return;
+    }
     this._terrainEnabled = false;
     this._markDirty();
     this._map.setTerrain(null);
@@ -495,7 +506,9 @@ export class MapxStyle {
   setTheme(idOrTheme) {
     const theme = normalizeTheme(idOrTheme);
 
-    if (!theme) return false;
+    if (!theme) {
+      return false;
+    }
     if (!validateThemeColors(theme)) {
       console.warn("MapxStyle.setTheme received invalid theme colors");
       return false;
@@ -580,7 +593,9 @@ export class MapxStyle {
    */
   setLanguage(lang) {
     this._language = lang;
-    if (this._map) this._markDirty();
+    if (this._map) {
+      this._markDirty();
+    }
     this._applyLanguage();
   }
 
@@ -665,7 +680,9 @@ export class MapxStyle {
    */
   async getIconMetrics(id) {
     const icon = await this.getIcon(id);
-    if (!icon) return null;
+    if (!icon) {
+      return null;
+    }
     const svgSize = getSvgSize(icon.svg);
     return {
       w: icon.w,
@@ -688,10 +705,16 @@ export class MapxStyle {
    * @returns {string} resolved id (prefixed if needed, bare id as fallback)
    */
   resolveSpriteName(id) {
-    if (!this._map || !id) return id;
-    if (this._map.hasImage(id)) return id;
+    if (!this._map || !id) {
+      return id;
+    }
+    if (this._map.hasImage(id)) {
+      return id;
+    }
     const prefixed = `patterns:${id}`;
-    if (this._map.hasImage(prefixed)) return prefixed;
+    if (this._map.hasImage(prefixed)) {
+      return prefixed;
+    }
     return id;
   }
 
@@ -703,9 +726,13 @@ export class MapxStyle {
    * @returns {string | null} PNG data URL, or null if image not found
    */
   getImageDataUrl(id) {
-    if (!this._map || !id) return null;
+    if (!this._map || !id) {
+      return null;
+    }
     const img = this._map.getImage(id) ?? this._map.getImage(`patterns:${id}`);
-    if (!img) return null;
+    if (!img) {
+      return null;
+    }
     const { width, height } = img.data;
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -729,7 +756,9 @@ export class MapxStyle {
    */
   async getSvgDataUrl(id, color = "black") {
     const icon = await this.getIcon(id);
-    if (!icon?.svg) return null;
+    if (!icon?.svg) {
+      return null;
+    }
     const colored = icon.svg.replaceAll("currentColor", color);
     return `data:image/svg+xml,${encodeURIComponent(colored)}`;
   }
@@ -745,7 +774,9 @@ export class MapxStyle {
     this._applySourceOverrides(style);
     style.glyphs = this._glyphs;
     style.sprite = this._sprite;
-    if (this._demSource) build_style(style, this._demSource);
+    if (this._demSource) {
+      build_style(style, this._demSource);
+    }
     return style;
   }
 
@@ -758,12 +789,16 @@ export class MapxStyle {
     const style = this._resolveStyle(styleDebugJson);
     style.glyphs = this._glyphs;
     style.sprite = this._sprite;
-    if (this._demSource) build_style(style, this._demSource);
+    if (this._demSource) {
+      build_style(style, this._demSource);
+    }
     return style;
   }
 
   _resolveStyle(json) {
-    return JSON.parse(JSON.stringify(json).replaceAll("__S3_BASE__", this._s3Base));
+    return JSON.parse(
+      JSON.stringify(json).replaceAll("__S3_BASE__", this._s3Base),
+    );
   }
 
   _applySourceOverrides(style) {
@@ -812,26 +847,34 @@ export class MapxStyle {
   }
 
   _handleMapIdle() {
-    if (!this._dirty) return;
+    if (!this._dirty) {
+      return;
+    }
     this._dirty = false;
     this._readyResolve?.();
     this._readyPromise = null;
     this._readyResolve = null;
-    for (const fn of this._readyCallbacks) fn();
+    for (const fn of this._readyCallbacks) {
+      fn();
+    }
   }
 
   async _loadAndApplyMask(map) {
-    if (!this._maskGeojson)
+    if (!this._maskGeojson) {
       this._maskGeojson = await fetch(this._maskUrl).then((r) => r.json());
+    }
     this._applyMask(map, this._maskGeojson);
   }
 
   _applyMask(map, geojson) {
     for (const id of MapxStyle.PLACES_MASK_LAYERS) {
-      if (!map.getLayer(id)) continue;
+      if (!map.getLayer(id)) {
+        continue;
+      }
       // Store the pre-mask filter once; keep it stable across repeated calls.
-      if (!(id in this._maskOriginalFilters))
+      if (!(id in this._maskOriginalFilters)) {
         this._maskOriginalFilters[id] = map.getFilter(id);
+      }
       const base = this._maskOriginalFilters[id];
       const conditions =
         Array.isArray(base) && base[0] === "all"
@@ -843,26 +886,37 @@ export class MapxStyle {
 
   _removeMask(map) {
     for (const id of MapxStyle.PLACES_MASK_LAYERS) {
-      if (!map.getLayer(id)) continue;
-      if (id in this._maskOriginalFilters)
+      if (!map.getLayer(id)) {
+        continue;
+      }
+      if (id in this._maskOriginalFilters) {
         map.setFilter(id, this._maskOriginalFilters[id]);
+      }
     }
     this._maskOriginalFilters = {};
   }
 
   _setLayersVisibility(ids, visibility) {
-    if (!this._map) return;
+    if (!this._map) {
+      return;
+    }
     this._markDirty();
-    for (const id of [].concat(ids))
-      if (this._map.getLayer(id))
+    for (const id of [].concat(ids)) {
+      if (this._map.getLayer(id)) {
         this._map.setLayoutProperty(id, "visibility", visibility);
+      }
+    }
   }
 
   _setBoundaryLayersVisibility(ids) {
-    if (!this._map) return;
+    if (!this._map) {
+      return;
+    }
     this._markDirty();
     for (const id of [].concat(ids)) {
-      if (!this._map.getLayer(id)) continue;
+      if (!this._map.getLayer(id)) {
+        continue;
+      }
       this._map.setLayoutProperty(
         id,
         "visibility",
@@ -873,11 +927,15 @@ export class MapxStyle {
 
   _getBoundaryVisibility(id) {
     const colors = this._theme?.colors;
-    if (!colors) return "visible";
+    if (!colors) {
+      return "visible";
+    }
 
     const unMatch = id.match(/^boundary_un_(\d+)$/);
     if (unMatch) {
-      return colors[`mx_map_boundary_un_${unMatch[1]}`]?.visibility ?? "visible";
+      return (
+        colors[`mx_map_boundary_un_${unMatch[1]}`]?.visibility ?? "visible"
+      );
     }
 
     if (
@@ -891,22 +949,32 @@ export class MapxStyle {
   }
 
   _applyLayers(map, theme) {
-    if (!theme?.colors) return;
+    if (!theme?.colors) {
+      return;
+    }
     for (const { id: ids, paint, layout } of layer_resolver(theme.colors)) {
       for (const id of ids) {
-        if (!map.getLayer(id)) continue;
-        if (paint)
-          for (const [k, v] of Object.entries(paint))
+        if (!map.getLayer(id)) {
+          continue;
+        }
+        if (paint) {
+          for (const [k, v] of Object.entries(paint)) {
             map.setPaintProperty(id, k, v);
-        if (layout)
-          for (const [k, v] of Object.entries(layout))
+          }
+        }
+        if (layout) {
+          for (const [k, v] of Object.entries(layout)) {
             map.setLayoutProperty(id, k, v);
+          }
+        }
       }
     }
   }
 
   _applyReliefState(map = this._map) {
-    if (!map) return;
+    if (!map) {
+      return;
+    }
     if (map.getLayer(MapxStyle.HILLSHADE_LAYER)) {
       map.setLayoutProperty(
         MapxStyle.HILLSHADE_LAYER,
@@ -933,7 +1001,9 @@ export class MapxStyle {
   }
 
   _applyCSS(theme) {
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined") {
+      return;
+    }
     let el = document.getElementById(CSS_EL_ID);
     if (!el) {
       el = document.createElement("style");

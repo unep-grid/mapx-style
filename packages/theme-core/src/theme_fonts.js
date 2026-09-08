@@ -15,28 +15,65 @@ import combinations from "../../../data/fonts/combinations.json";
 // To add a new font family: add an entry here + the @fontsource package to
 // package.json devDependencies + the combinations in data/fonts/combinations.json.
 const STEM_URLS = {
-  "libre-baskerville-latin-400-normal": { url: libreBaskervilleRegularUrl, cssFamily: "Libre Baskerville" },
-  "noto-sans-latin-400-normal": { url: notoSansRegularUrl, cssFamily: "Noto Sans" },
-  "noto-sans-arabic-arabic-400-normal": { url: notoSansArabicRegularUrl, cssFamily: "Noto Sans Arabic" },
-  "noto-sans-armenian-armenian-400-normal": { url: notoSansArmenianRegularUrl, cssFamily: "Noto Sans Armenian" },
-  "noto-sans-bengali-bengali-400-normal": { url: notoSansBengaliRegularUrl, cssFamily: "Noto Sans Bengali" },
-  "noto-sans-mono-latin-400-normal": { url: notoSansMonoRegularUrl, cssFamily: "Noto Sans Mono" },
-  "noto-sans-sc-chinese-simplified-400-normal": { url: notoSansSCRegularUrl, cssFamily: "Noto Sans SC" },
+  "libre-baskerville-latin-400-normal": {
+    url: libreBaskervilleRegularUrl,
+    cssFamily: "Libre Baskerville",
+  },
+  "noto-sans-latin-400-normal": {
+    url: notoSansRegularUrl,
+    cssFamily: "Noto Sans",
+  },
+  "noto-sans-arabic-arabic-400-normal": {
+    url: notoSansArabicRegularUrl,
+    cssFamily: "Noto Sans Arabic",
+  },
+  "noto-sans-armenian-armenian-400-normal": {
+    url: notoSansArmenianRegularUrl,
+    cssFamily: "Noto Sans Armenian",
+  },
+  "noto-sans-bengali-bengali-400-normal": {
+    url: notoSansBengaliRegularUrl,
+    cssFamily: "Noto Sans Bengali",
+  },
+  "noto-sans-mono-latin-400-normal": {
+    url: notoSansMonoRegularUrl,
+    cssFamily: "Noto Sans Mono",
+  },
+  "noto-sans-sc-chinese-simplified-400-normal": {
+    url: notoSansSCRegularUrl,
+    cssFamily: "Noto Sans SC",
+  },
   "roboto-latin-400-normal": { url: robotoRegularUrl, cssFamily: "Roboto" },
-  "titillium-web-latin-400-normal": { url: titilliumWebRegularUrl, cssFamily: "Titillium Web" },
-  "varela-round-latin-400-normal": { url: varelaRoundRegularUrl, cssFamily: "Varela Round" },
+  "titillium-web-latin-400-normal": {
+    url: titilliumWebRegularUrl,
+    cssFamily: "Titillium Web",
+  },
+  "varela-round-latin-400-normal": {
+    url: varelaRoundRegularUrl,
+    cssFamily: "Varela Round",
+  },
 };
 
 // Strip trailing weight/style words to extract the base family name.
 const WEIGHT_STYLE_WORDS = new Set([
-  "Regular", "Bold", "Italic", "Medium", "Light",
-  "SemiBold", "ExtraBold", "ExtraLight", "Black", "Thin",
+  "Regular",
+  "Bold",
+  "Italic",
+  "Medium",
+  "Light",
+  "SemiBold",
+  "ExtraBold",
+  "ExtraLight",
+  "Black",
+  "Thin",
 ]);
 
 function extractFamily(fontName) {
   const words = fontName.split(" ");
   let i = words.length - 1;
-  while (i > 0 && WEIGHT_STYLE_WORDS.has(words[i])) i--;
+  while (i > 0 && WEIGHT_STYLE_WORDS.has(words[i])) {
+    i--;
+  }
   return words.slice(0, i + 1).join(" ");
 }
 
@@ -69,17 +106,25 @@ const FONT_FAMILY_FACES = Object.freeze(
 
 // Sorted longest-first so startsWith matching in resolveFontFamily correctly
 // prefers "Noto Sans Mono" over "Noto Sans" when given "Noto Sans Mono Regular".
-const FAMILIES_BY_SPECIFICITY = [...UI_FONT_FAMILIES].sort((a, b) => b.length - a.length);
+const FAMILIES_BY_SPECIFICITY = [...UI_FONT_FAMILIES].sort(
+  (a, b) => b.length - a.length,
+);
 
 const MAP_FONTS = Object.freeze(Object.keys(FONT_COMBINATIONS));
 const FONT_STYLE_EL_ID = "mapx-theme-font-faces";
 const LOADED_FONT_FAMILIES = new Set();
 
 function resolveFontFamily(fontName) {
-  if (!fontName || typeof fontName !== "string") return null;
+  if (!fontName || typeof fontName !== "string") {
+    return null;
+  }
   const exact = UI_FONT_FAMILIES.find((f) => f === fontName);
-  if (exact) return exact;
-  return FAMILIES_BY_SPECIFICITY.find((f) => fontName.startsWith(`${f} `)) || null;
+  if (exact) {
+    return exact;
+  }
+  return (
+    FAMILIES_BY_SPECIFICITY.find((f) => fontName.startsWith(`${f} `)) || null
+  );
 }
 
 export function listFontFamilies() {
@@ -92,7 +137,9 @@ export function listFonts() {
 
 export function getFontFaceCss(fontName) {
   const family = resolveFontFamily(fontName);
-  if (!family) return "";
+  if (!family) {
+    return "";
+  }
   return (FONT_FAMILY_FACES[family] ?? [])
     .map(
       ({ family: faceFamily, url, style = "normal", weight = 400 }) =>
@@ -108,7 +155,9 @@ export function getFontFaceCss(fontName) {
 }
 
 function getFontStyleElement() {
-  if (typeof document === "undefined") return null;
+  if (typeof document === "undefined") {
+    return null;
+  }
   let styleEl = document.getElementById(FONT_STYLE_EL_ID);
   if (!styleEl) {
     styleEl = document.createElement("style");
@@ -120,24 +169,34 @@ function getFontStyleElement() {
 
 export async function loadFontFamily(fontName) {
   const family = resolveFontFamily(fontName);
-  if (!family) return fontName;
+  if (!family) {
+    return fontName;
+  }
   if (!LOADED_FONT_FAMILIES.has(family)) {
     const css = getFontFaceCss(family);
     const styleEl = getFontStyleElement();
-    if (styleEl && css) styleEl.append(`${css}\n`);
+    if (styleEl && css) {
+      styleEl.append(`${css}\n`);
+    }
     LOADED_FONT_FAMILIES.add(family);
   }
-  if (family !== "Noto Sans") return family;
+  if (family !== "Noto Sans") {
+    return family;
+  }
   // Return a CSS fallback chain covering all Noto Sans script variants.
   return (FONT_FAMILY_FACES["Noto Sans"] ?? []).map((f) => f.family).join(",");
 }
 
 export async function loadThemeFonts(theme) {
-  if (!theme?.colors) return [];
+  if (!theme?.colors) {
+    return [];
+  }
   const families = new Set();
   for (const colorItem of Object.values(theme.colors)) {
     const family = resolveFontFamily(colorItem?.font);
-    if (family) families.add(family);
+    if (family) {
+      families.add(family);
+    }
   }
   return Promise.all([...families].map((family) => loadFontFamily(family)));
 }

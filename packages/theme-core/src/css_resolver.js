@@ -37,12 +37,17 @@ export function css_resolver(c) {
 }
 
 function color(col) {
-  if (!col) return "transparent";
+  if (!col) {
+    return "transparent";
+  }
   const hide = !col.visibility || col.visibility !== "visible";
   const isStringCol = typeof col === "string";
   const raw = isStringCol ? col : col.color;
   const chromaColor = chroma(raw);
-  if (hide) return chromaColor.alpha(0).css();
-  const alpha = isStringCol || col.alpha == null ? chromaColor.alpha() : col.alpha;
+  if (hide) {
+    return chromaColor.alpha(0).css();
+  }
+  const alpha =
+    isStringCol || col.alpha == null ? chromaColor.alpha() : col.alpha;
   return chromaColor.alpha(alpha).css();
 }

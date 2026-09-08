@@ -12,9 +12,7 @@ const TEST_OPT = { baseUrl: TEST_BASE };
 
 describe("theme_assets", () => {
   it("builds the shared style asset base URL", () => {
-    expect(getStyleAssetBaseUrl(TEST_OPT)).toBe(
-      `${TEST_BASE}/style/v1`,
-    );
+    expect(getStyleAssetBaseUrl(TEST_OPT)).toBe(`${TEST_BASE}/style/v1`);
   });
 
   it("resolves glyph and sprite URLs from the same base", () => {

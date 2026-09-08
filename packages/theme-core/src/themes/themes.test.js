@@ -23,10 +23,14 @@ describe("themes", () => {
   it("expected ids are present", () => {
     const ids = themes.map((t) => t.id);
     for (const expected of [
-      "classic_light", "classic_dark",
-      "color_light",   "color_dark",
-      "tree_light",    "tree_dark",
-      "water_light",   "water_dark",
+      "classic_light",
+      "classic_dark",
+      "color_light",
+      "color_dark",
+      "tree_light",
+      "tree_dark",
+      "water_light",
+      "water_dark",
     ]) {
       expect(ids).toContain(expected);
     }
@@ -51,11 +55,15 @@ describe("themes", () => {
     };
 
     for (const theme of themes) {
-      const expected = theme.dark ? hillshadeByMode.dark : hillshadeByMode.light;
+      const expected = theme.dark
+        ? hillshadeByMode.dark
+        : hillshadeByMode.light;
 
       expect(theme.colors.mx_map_hillshade_shadow.visibility).toBe("visible");
       expect(theme.colors.mx_map_hillshade_shadow.color).toBe(expected.shadow);
-      expect(theme.colors.mx_map_hillshade_highlight.visibility).toBe("visible");
+      expect(theme.colors.mx_map_hillshade_highlight.visibility).toBe(
+        "visible",
+      );
       expect(theme.colors.mx_map_hillshade_highlight.color).toBe(
         expected.highlight,
       );

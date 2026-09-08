@@ -37,7 +37,9 @@ describe("css_resolver", () => {
         const matches = [...result.matchAll(colorRegex)].map((m) => m[1]);
         expect(matches.length).toBeGreaterThan(0);
         for (const colorStr of matches) {
-          if (colorStr === "transparent") continue;
+          if (colorStr === "transparent") {
+            continue;
+          }
           expect(() => chroma(colorStr), `chroma("${colorStr}")`).not.toThrow();
         }
       });

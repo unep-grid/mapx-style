@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  getFontFaceCss,
-  listFontFamilies,
-  listFonts,
-} from "./theme_fonts.js";
+import { getFontFaceCss, listFontFamilies, listFonts } from "./theme_fonts.js";
 
 describe("theme_fonts", () => {
   it("lists supported UI font families", () => {

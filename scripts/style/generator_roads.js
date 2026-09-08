@@ -27,35 +27,35 @@ const config = {
 
   // Protomaps pmap:kind values per road type
   roadClasses: {
-    motor:   ["highway"],
+    motor: ["highway"],
     regular: ["major_road", "minor_road"],
-    path:    ["path"],
+    path: ["path"],
   },
 
   // pmap:level: -1 = tunnel, 0 = surface, 1 = bridge
   structures: [-1, 0, 1],
-  structureNames: { "-1": "tunnel", "0": "none", "1": "bridge" },
+  structureNames: { "-1": "tunnel", 0: "none", 1: "bridge" },
 
   colors: {
-    motor:   "rgb(240,240,240)",
+    motor: "rgb(240,240,240)",
     regular: "rgb(255,255,255)",
-    path:    "rgb(255,255,255)",
+    path: "rgb(255,255,255)",
   },
   baseWidth: 0.6,
   roadTypeWidths: {
-    motor:   10,
+    motor: 10,
     regular: 8,
-    path:    2,
+    path: 2,
   },
   minZoomType: {
-    motor:   8,
+    motor: 8,
     regular: 8,
-    path:    12,
+    path: 12,
   },
   casingColor: "rgb(200,200,200)",
   casingWidth: 1.5,
   zoomWidthRange: { start: 10, end: 18 },
-  widthRange:     { start: 0.1, end: 1 },
+  widthRange: { start: 0.1, end: 1 },
 };
 
 class RoadLayerGenerator {
@@ -63,7 +63,16 @@ class RoadLayerGenerator {
     this.config = Object.assign({}, config, opt);
   }
 
-  createLayer(id, classes, structureLevel, opacity, minZoom, color, width, capStyle = "round") {
+  createLayer(
+    id,
+    classes,
+    structureLevel,
+    opacity,
+    minZoom,
+    color,
+    width,
+    capStyle = "round",
+  ) {
     const rlg = this;
 
     // Protomaps uses boolean flags, not a numeric level property
@@ -73,7 +82,10 @@ class RoadLayerGenerator {
     } else if (structureLevel === 1) {
       structureFilters = [["has", "is_bridge"]];
     } else {
-      structureFilters = [["!has", "is_tunnel"], ["!has", "is_bridge"]];
+      structureFilters = [
+        ["!has", "is_tunnel"],
+        ["!has", "is_bridge"],
+      ];
     }
 
     return {
@@ -125,7 +137,7 @@ class RoadLayerGenerator {
       minZoom,
       rlg.config.casingColor,
       width + rlg.config.casingWidth,
-      "butt"
+      "butt",
     );
   }
 
@@ -136,7 +148,9 @@ class RoadLayerGenerator {
     for (const type of rlg.config.roadTypes) {
       for (const structureLevel of rlg.config.structures) {
         const structureName = rlg.config.structureNames[String(structureLevel)];
-        const id = `road_${type}${structureName === "none" ? "" : `_${structureName}`}`;
+        const id = `road_${type}${
+          structureName === "none" ? "" : `_${structureName}`
+        }`;
         const width = rlg.config.baseWidth + rlg.config.roadTypeWidths[type];
         const minZoom = rlg.config.minZoomType[type];
         const capStyle = structureName === "none" ? "round" : "butt";
@@ -146,10 +160,14 @@ class RoadLayerGenerator {
           "interpolate",
           ["exponential", 1.5],
           ["zoom"],
-          10, 0,
-          14, 0.2,
-          15, 0.8,
-          15.1, 1,
+          10,
+          0,
+          14,
+          0.2,
+          15,
+          0.8,
+          15.1,
+          1,
         ];
 
         // Casing layer first (renders below the fill layer)
@@ -160,8 +178,8 @@ class RoadLayerGenerator {
             structureLevel,
             opacityCasing,
             minZoom,
-            width
-          )
+            width,
+          ),
         );
         // Fill layer
         layers.push(
@@ -173,8 +191,8 @@ class RoadLayerGenerator {
             minZoom,
             rlg.config.colors[type],
             width,
-            capStyle
-          )
+            capStyle,
+          ),
         );
       }
     }
@@ -186,7 +204,8 @@ class RoadLayerGenerator {
     const rlg = this;
     const layers = rlg.createLayers();
     // Omit wrapping [] so output can be pasted directly into style.json layers array
-    const string = JSON.stringify(layers, null, 2).slice(1, -1).trimStart() + ",";
+    const string =
+      JSON.stringify(layers, null, 2).slice(1, -1).trimStart() + ",";
     console.log(string);
   }
 }

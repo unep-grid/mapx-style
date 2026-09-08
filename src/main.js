@@ -3,7 +3,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import mlcontour from "maplibre-contour";
 import { MapxStyle } from "@unep-grid/mapx-style";
 import { MapCompare } from "./mapcompare.js";
-import { buildSpriteDemo, showPatterns, hidePatterns, showIcons, hideIcons } from "./sprite_demo.js";
+import {
+  buildSpriteDemo,
+  showPatterns,
+  hidePatterns,
+  showIcons,
+  hideIcons,
+} from "./sprite_demo.js";
 
 const mxStyle = new MapxStyle({
   maplibregl,
@@ -83,7 +89,9 @@ for (const t of mxStyle.getThemes()) {
   const opt = document.createElement("option");
   opt.value = t.id;
   opt.textContent = t.label.en;
-  if (t.id === "color_light") opt.selected = true;
+  if (t.id === "color_light") {
+    opt.selected = true;
+  }
   themePicker.appendChild(opt);
 }
 
@@ -116,9 +124,11 @@ document.getElementById("toggle-place-mask").addEventListener("change", (e) => {
   e.target.checked ? mxStyle.enableMask() : mxStyle.disableMask();
 });
 
-document.getElementById("boundary-type-picker").addEventListener("change", (e) => {
-  mxStyle.setBoundaryType(e.target.value);
-});
+document
+  .getElementById("boundary-type-picker")
+  .addEventListener("change", (e) => {
+    mxStyle.setBoundaryType(e.target.value);
+  });
 
 document.getElementById("toggle-hillshade").addEventListener("change", (e) => {
   e.target.checked ? mxStyle.enableHillshade() : mxStyle.disableHillshade();
@@ -134,9 +144,11 @@ mapProd.on("load", () => {
   buildSpriteDemo(mapProd, mxStyle);
 });
 
-document.getElementById("toggle-demo-patterns").addEventListener("change", (e) => {
-  e.target.checked ? showPatterns(mapProd) : hidePatterns(mapProd);
-});
+document
+  .getElementById("toggle-demo-patterns")
+  .addEventListener("change", (e) => {
+    e.target.checked ? showPatterns(mapProd) : hidePatterns(mapProd);
+  });
 document.getElementById("toggle-demo-icons").addEventListener("change", (e) => {
   e.target.checked ? showIcons(mapProd) : hideIcons(mapProd);
 });

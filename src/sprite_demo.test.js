@@ -70,8 +70,12 @@ describe("makeGrid — polygons", () => {
   it("column wrapping: 5 icons in 3 cols → row 0 has 3, row 1 has 2", () => {
     const features = makeGrid(polyIcons(5), [0, 0], 3).features;
     // row 0: indices 0,1,2 → lat = 0; row 1: indices 3,4 → lat = STEP
-    const row0 = features.filter((f) => Math.abs(f.geometry.coordinates[0][0][1] - 0) < 1e-9);
-    const row1 = features.filter((f) => Math.abs(f.geometry.coordinates[0][0][1] - STEP) < 1e-9);
+    const row0 = features.filter(
+      (f) => Math.abs(f.geometry.coordinates[0][0][1] - 0) < 1e-9,
+    );
+    const row1 = features.filter(
+      (f) => Math.abs(f.geometry.coordinates[0][0][1] - STEP) < 1e-9,
+    );
     expect(row0).toHaveLength(3);
     expect(row1).toHaveLength(2);
   });
@@ -80,7 +84,9 @@ describe("makeGrid — polygons", () => {
     const features = makeGrid(polyIcons(3), [10, 20], 3).features;
     expect(features[0].geometry.coordinates[0][0][0]).toBeCloseTo(10);
     expect(features[1].geometry.coordinates[0][0][0]).toBeCloseTo(10 + STEP);
-    expect(features[2].geometry.coordinates[0][0][0]).toBeCloseTo(10 + 2 * STEP);
+    expect(features[2].geometry.coordinates[0][0][0]).toBeCloseTo(
+      10 + 2 * STEP,
+    );
   });
 });
 

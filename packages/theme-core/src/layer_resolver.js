@@ -68,10 +68,13 @@ export function layer_resolver(c) {
       },
       paint: {
         "fill-color": [
-          "interpolate", ["linear"],
+          "interpolate",
+          ["linear"],
           ["get", "depth_m"],
-          0,    c.mx_map_bathymetry_high.color,
-          9000, c.mx_map_bathymetry_low.color,
+          0,
+          c.mx_map_bathymetry_high.color,
+          9000,
+          c.mx_map_bathymetry_low.color,
         ],
       },
     },
@@ -195,7 +198,11 @@ export function layer_resolver(c) {
     },
     // Place labels
     {
-      id: ["places_locality_capital", "places_locality_regional", "places_locality_minor"],
+      id: [
+        "places_locality_capital",
+        "places_locality_regional",
+        "places_locality_minor",
+      ],
       layout: {
         visibility: c.mx_map_text_place.visibility,
         "text-font": fontFallback(c.mx_map_text_place.font),
