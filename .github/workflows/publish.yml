@@ -25,6 +25,7 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - run: npm ci
+      - run: npm run quality
       - run: npm install --no-save @rollup/rollup-linux-x64-gnu
       - run: npm run test:unit
 
